@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<title>けん玉認定練習トラッカー v4.5.4 タイマー付き練習・入力保持版</title>
+<title>けん玉認定練習トラッカー v4.7.0 完全バックアップ・技別統計・履歴閲覧版</title>
 <style>
 :root{--txt:#1f2430;--muted:#5a6475;--line:#cfd6e3;--accent:#7dbb2d;--good:#2aa84a;--bad:#d64545;--radius:18px;--shadow:0 10px 24px rgba(0,0,0,.12);}
 *{box-sizing:border-box}
@@ -204,6 +204,21 @@ button:disabled{opacity:.45;cursor:not-allowed;}
 .historyTable{width:100%;border-collapse:collapse;font-size:12px}
 .historyTable th,.historyTable td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .historyScroll{max-height:320px;overflow:auto}
+.historicalTrickStats{margin-top:7px;min-height:18px;font-size:11px;color:#6d665d;text-align:center}
+.historicalTrickStats strong{color:#356f72}
+.backupActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.backupActions button{min-height:40px}
+.historySummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.historySummary>div{padding:10px;border-radius:12px;background:#f3f7f4;text-align:center}
+.historySummary strong{display:block;font-size:20px;color:#356f72}
+.recordHistoryList{display:grid;gap:9px;max-height:58vh;overflow:auto;padding-right:3px}
+.recordHistoryItem{border:1px solid var(--line);border-radius:13px;background:#fff;padding:10px}
+.recordHistoryHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.recordHistoryResult.ok{color:#249654}.recordHistoryResult.ng{color:#c34b45}
+.recordHistoryItem details{margin-top:7px}.recordHistoryItem summary{cursor:pointer;font-weight:800;color:#356f72}
+.recordHistoryTricks{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.recordHistoryTricks td,.recordHistoryTricks th{padding:5px;border-bottom:1px solid #eee;text-align:left}
+@media(max-width:520px){.historySummary{grid-template-columns:1fr 1fr 1fr}.historySummary strong{font-size:17px}}
 .moshiPanel{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .moshiPanel input{width:160px;font-size:22px;font-weight:800}
 
@@ -571,6 +586,7 @@ button.feedback-failure{
 .practiceTimerProgress{margin-top:5px;font-size:11px;font-weight:900;color:#4f7874}
 .practiceTimerControls{justify-content:center;margin-top:13px}
 .practiceTimerControls button{min-height:48px;border-radius:14px;padding:8px 14px;font-weight:900}
+#btnPracticeTimerPrevious,#btnPracticeTimerAddMinute{background:#eef5fb;border-color:#a9c7dc;color:#315d78}
 #btnPracticeTimerToggle{min-width:132px;color:#fff;background:linear-gradient(180deg,#48aa80,#318a66);border-color:#287758}
 #btnPracticeTimerNext{color:#285d79;background:#edf7ff;border-color:#a9cce1}
 .practiceTimerStatus{margin-top:9px;min-height:1.5em;font-size:11px;color:#62716f}
@@ -852,7 +868,7 @@ button.timeBSoloLaunch{
   font-weight:900;
 }
 button.timeBSoloLaunch:hover{filter:brightness(1.025);transform:translateY(-1px)}
-.selectorActions .timeBSoloLaunch{font-size:11px;line-height:1.15}
+.selectorField select:disabled{background:#ecebe7;color:#999;border-color:#d4d0c8;opacity:.85}
 .timeBSoloOnly[hidden]{display:none!important}
 .timeBSoloInfo{
   margin:7px 0 0;padding:7px 10px;border-radius:12px;
@@ -1202,11 +1218,8 @@ body[data-gloken-class] .dot.current{
   padding:6px 10px;
   font-size:13px;
 }
-.selectorActions .timeBSoloLaunch{font-size:11px;padding-inline:5px;line-height:1.15}
 .selectorActions #btnStart{grid-column:1;grid-row:1}
-.selectorActions .timeBLaunch{grid-column:2;grid-row:1}
-.selectorActions .practiceTimerLaunch{grid-column:1;grid-row:2;font-size:11px;padding-inline:5px;line-height:1.15}
-.selectorActions .timeBSoloLaunch{grid-column:2;grid-row:2}
+.selectorActions .practiceTimerLaunch{grid-column:2;grid-row:1;font-size:12px;padding-inline:8px;line-height:1.15}
 @media(max-width:390px){
   .setupSelectors{gap:5px !important}
   .selectorField label{font-size:9px}
@@ -2074,7 +2087,7 @@ details{
       <div class="pill">保存：端末内</div>
     </div>
     <div class="appVersionRow">
-      <button class="versionChip" id="btnVersion">v4.5.4</button>
+      <button class="versionChip" id="btnVersion">v4.7.0</button>
       <button class="versionChip" id="btnReadingMode" type="button">ふりがな表示</button>
       <button class="settingsChip" id="btnSettings">⚙ 設定</button>
     </div>
@@ -2090,6 +2103,7 @@ details{
           <select id="certType">
             <option value="kendamado">けん玉道（日本けん玉協会）</option>
             <option value="kendamakentei">けん玉検定（GLOKEN）</option>
+            <option value="timecompetition">タイム競技B</option>
           </select>
         </div>
         <div class="selectorField">
@@ -2102,9 +2116,7 @@ details{
         </div>
         <div class="selectorActions">
           <button class="primary" id="btnStart">開始</button>
-          <button class="timeBLaunch" id="btnOpenTimeB">タイム競技B</button>
-          <button class="timeBSoloLaunch" id="btnOpenTimeBSolo">一人区間測定用タイム競技B</button>
-          <button class="practiceTimerLaunch" id="btnOpenPracticeTimer">タイマー付き練習（CSV読込）</button>
+          <button class="practiceTimerLaunch" id="btnOpenPracticeTimer">タイマー付き練習</button>
         </div>
       </div>
     </div>
@@ -2121,6 +2133,7 @@ details{
         </div>
         <div id="focusName">開始してください</div>
         <div class="mini" id="focusMeta" style="margin-top:8px;"></div>
+        <div class="historicalTrickStats" id="historicalTrickStats" aria-live="polite"></div>
         <div class="requiredSuccessProgress" id="requiredSuccessProgress" role="group" aria-live="polite" aria-label="規定成功数">
           <span class="requiredSuccessLabel">規定成功</span>
           <span class="requiredSuccessLamps" id="requiredSuccessLamps"></span>
@@ -2397,7 +2410,9 @@ details{
       <div class="practiceTimerProgress" id="practiceTimerProgress">1 / 1</div>
       <div class="practiceTimerControls">
         <button id="btnPracticeTimerToggle">スタート</button>
+        <button id="btnPracticeTimerPrevious">前に戻る</button>
         <button id="btnPracticeTimerNext">次の技へ</button>
+        <button id="btnPracticeTimerAddMinute">1分追加</button>
         <button class="ghost" id="btnPracticeTimerReset">最初から</button>
         <button class="ghost" id="btnPracticeTimerEdit">メニュー編集</button>
       </div>
@@ -2449,11 +2464,41 @@ details{
       </label>
     </div>
 
+    <div class="settingsGroup">
+      <h3>記録の保管・振り返り</h3>
+      <div class="mini">検定履歴、タイム競技ランキング、コメント、タイマー付き練習メニュー、設定をまとめて保存・復元します。</div>
+      <div class="backupActions">
+        <button class="good" id="btnBackupExport">完全バックアップを保存</button>
+        <button class="ghost" id="btnBackupImport">バックアップから復元</button>
+        <button class="ghost" id="btnOpenRecordHistory">過去のリザルト・統計</button>
+      </div>
+      <input type="file" id="backupFileInput" accept="application/json,.json" hidden>
+      <div class="mini" id="backupStatus"></div>
+    </div>
+
     <div class="settingsActions">
       <button class="primary" id="btnSaveAppSettings">設定を保存</button>
       <button class="ghost" id="btnResetAppSettings">初期設定に戻す</button>
     </div>
     <div class="mini" id="appSettingsStatus"></div>
+  </div>
+</div>
+
+<div id="recordHistoryOverlay" class="appModalOverlay" aria-hidden="true">
+  <div class="appModal">
+    <div class="appModalHead">
+      <div>
+        <div class="appModalTitle">過去のリザルト・統計</div>
+        <div class="mini">保存済みの検定結果を新しい順に表示します。</div>
+      </div>
+      <button class="ghost" id="btnCloseRecordHistory">閉じる</button>
+    </div>
+    <div class="historySummary">
+      <div><span class="mini">記録数</span><strong id="historyTotalCount">0</strong></div>
+      <div><span class="mini">平均成功率</span><strong id="historyAverageRate">0%</strong></div>
+      <div><span class="mini">直近20回</span><strong id="historyRecentRate">0%</strong></div>
+    </div>
+    <div class="recordHistoryList" id="recordHistoryList"></div>
   </div>
 </div>
 
@@ -2468,7 +2513,7 @@ details{
     </div>
     <div id="changelogList"></div>
     <div class="appInfoBox">
-      <strong>Version 4.5.4</strong>
+      <strong>Version 4.7.0</strong>
       <span>公開版：v3.0</span>
     </div>
   </div>
@@ -2486,7 +2531,7 @@ details{
 
 <footer class="appFooter">
   <strong>けん玉認定練習トラッカー</strong>
-  <span>Version 4.5.4</span>
+  <span>Version 4.7.0</span>
   <small>練習の記録は、次の一回を少しだけ強くします。</small>
 </footer>
 <div id="judgeOverlay" aria-hidden="true">
@@ -2578,7 +2623,7 @@ details{
 
   const el = (id)=>document.getElementById(id);
 
-  const APP_VERSION = "4.5.4";
+  const APP_VERSION = "4.7.0";
   const APP_SETTINGS_KEY = "kendama_tracker_app_settings_v28";
   const APP_UPDATE_SEEN_KEY = "kendama_tracker_update_seen";
   const TIME_B_LOCAL_RANKING_STORAGE = "kendama_timeb_local_ranking_v1";
@@ -2590,6 +2635,10 @@ details{
   const CERT_COOKIE_PREFIX = "kendama_cert_v1_";
   const PRACTICE_TIMER_STORAGE = "kendama_practice_timer_menu_v1";
   const READING_MODE_STORAGE = "kendama_reading_mode_v1";
+  const PREF_FALLBACK = "kendama_selection_preference_v1";
+  const PREF_MODE_ONLY = "kendama_last_mode_v1";
+  const PREF_RANK_ONLY = "kendama_last_rank_v1";
+  const PREF_COOKIE = "kendama_selection_preference_v1";
   const READING_MODES = ["off","furigana","romaji"];
   const TRICK_READINGS = {
     "大皿":["おおざら","ozara"],"小皿":["こざら","kozara"],"中皿":["ちゅうざら","chuzara"],"ろうそく":["ろうそく","rosoku"],
@@ -2607,7 +2656,7 @@ details{
     "ヨーロッパ一周":["よーろっぱいっしゅう","yoroppa isshu"],"うぐいす～けん":["うぐいす から けん","uguisu to ken"]
   };
   const BUTTON_READINGS = {
-    btnStart:["かいし","kaishi"],btnOpenTimeB:["たいむきょうぎ びー","time kyogi B"],btnOpenTimeBSolo:["ひとりくかんそくていようたいむきょうぎ びー","solo split time competition B"],btnOpenPracticeTimer:["たいまーつきれんしゅう","timer practice"],btnExport:["けっかをこぴー","copy result"],btnAIExport:["えーあいぶんせきようでーたをこぴー","copy data for AI analysis"],btnUndo:["もどす","modosu"],btnReset:["りせっと","reset"],
+    btnStart:["かいし","kaishi"],btnOpenPracticeTimer:["たいまーつきれんしゅう","timer practice"],btnPracticeTimerPrevious:["まえにもどる","previous"],btnPracticeTimerAddMinute:["いっぷんついか","add one minute"],btnExport:["けっかをこぴー","copy result"],btnAIExport:["えーあいぶんせきようでーたをこぴー","copy data for AI analysis"],btnUndo:["もどす","modosu"],btnReset:["りせっと","reset"],
     btnOk:["せいこう","seiko"],btnNg:["しっぱい","shippai"],btnNext:["すきっぷ・のこりをすべてしっぱいとしてきろく","skip / record remaining as failures"],btnTime:["きろく","kiroku"],btnFree:["とうろく","toroku"],
     btnMoshiRecord:["きろく","kiroku"],btnMoshiPassed:["できた","dekita"],btnMoshiFailed:["できなかった","dekinakatta"],
     btnTimeBStart:["すたーと","start"],btnTimeBPause:["いちじていし","pause"],btnTimeBSuccess:["せいこう・つぎのわざへ","success / next"],btnTimeBReset:["りせっと","reset"],
@@ -2622,7 +2671,19 @@ details{
   };
 
   const CHANGELOG = [
-    {version:"4.5.4",date:"2026-11-13",current:true,items:[
+    {version:"4.7.0",date:"2026-12-01",current:true,items:[
+      "端末内の全記録・ランキング・設定・タイマーメニューをJSONへ保存し、復元できる完全バックアップを追加",
+      "挑戦中の技に、同じ検定条件で保存された過去の技別成功率を小さく表示",
+      "設定画面から過去のリザルト、全体平均、直近20回平均、技別結果を見直せる統計画面を追加",
+      "今後の検定履歴へ技ごとの成功数・試技数・判定を保存する方式に拡張"
+    ]},
+    {version:"4.6.0",date:"2026-12-01",items:[
+      "タイマー付き練習の技切替を短い二連ホイッスル、全終了を長いホイッスルで通知",
+      "タイマー付き練習に『前に戻る』『1分追加』を追加",
+      "タイム競技Bを検定の種類へ統合し、通常測定と一人区間測定を練習モードから選択可能に変更",
+      "GLOKENを含む検定結果のAI分析コピーに、タイマー付き練習CSVの作成条件を追加"
+    ]},
+    {version:"4.5.4",date:"2026-11-13",items:[
       "タイマー付き練習のCSV貼り付け内容と作成済みメニューを端末内へ保持",
       "貼り付け内容とメニューをまとめて消せる確認付きリセットを追加",
       "名称を『タイマー練習』から『タイマー付き練習』へ変更"
@@ -3130,9 +3191,14 @@ details{
       ["gloken5","本番想定（5回中1回）"],
       ["gloken10","10回練習"],
       ["gloken20","20回練習"]
+    ],
+    timecompetition:[
+      ["timeb_standard","他の人に測定してもらうモード"],
+      ["timeb_solo","一人区間測定用モード"]
     ]
   };
-  const certTypeForMode=m=>String(m||"").startsWith("gloken")?"kendamakentei":"kendamado";
+  const isTimeCompetitionMode=(m=S.mode||mode?.value)=>["timeb_standard","timeb_solo"].includes(String(m||""));
+  const certTypeForMode=m=>isTimeCompetitionMode(m)?"timecompetition":(String(m||"").startsWith("gloken")?"kendamakentei":"kendamado");
   function practiceModeDisplayName(modeKey=S.mode){
     for(const items of Object.values(PRACTICE_MODE_GROUPS)){
       const hit=items.find(([value])=>value===modeKey);
@@ -3141,6 +3207,7 @@ details{
     return modeKey||"練習";
   }
   function certificationDisplayName(){
+    if(isTimeCompetitionMode()) return "タイム競技B";
     return isGlokenMode()?"GLOKEN けん玉検定":"日本けん玉協会 けん玉道";
   }
 
@@ -3150,8 +3217,6 @@ details{
   const rankSel = el("rankSel");
   const rankLabel = el("rankLabel");
   const btnStart = el("btnStart");
-  const btnOpenTimeB = el("btnOpenTimeB");
-  const btnOpenTimeBSolo = el("btnOpenTimeBSolo");
   const btnOpenPracticeTimer = el("btnOpenPracticeTimer");
   const practiceTimerOverlay = el("practiceTimerOverlay");
   const btnClosePracticeTimer = el("btnClosePracticeTimer");
@@ -3176,7 +3241,9 @@ details{
   const practiceTimerNext = el("practiceTimerNext");
   const practiceTimerProgress = el("practiceTimerProgress");
   const btnPracticeTimerToggle = el("btnPracticeTimerToggle");
+  const btnPracticeTimerPrevious = el("btnPracticeTimerPrevious");
   const btnPracticeTimerNext = el("btnPracticeTimerNext");
+  const btnPracticeTimerAddMinute = el("btnPracticeTimerAddMinute");
   const btnPracticeTimerReset = el("btnPracticeTimerReset");
   const btnPracticeTimerEdit = el("btnPracticeTimerEdit");
   const practiceTimerStatus = el("practiceTimerStatus");
@@ -3289,6 +3356,17 @@ const btnResultAIExport=el("btnResultAIExport");
   const btnSaveAppSettings = el("btnSaveAppSettings");
   const btnResetAppSettings = el("btnResetAppSettings");
   const appSettingsStatus = el("appSettingsStatus");
+  const btnBackupExport=el("btnBackupExport");
+  const btnBackupImport=el("btnBackupImport");
+  const backupFileInput=el("backupFileInput");
+  const backupStatus=el("backupStatus");
+  const btnOpenRecordHistory=el("btnOpenRecordHistory");
+  const recordHistoryOverlay=el("recordHistoryOverlay");
+  const btnCloseRecordHistory=el("btnCloseRecordHistory");
+  const recordHistoryList=el("recordHistoryList");
+  const historyTotalCount=el("historyTotalCount");
+  const historyAverageRate=el("historyAverageRate");
+  const historyRecentRate=el("historyRecentRate");
   const changelogOverlay = el("changelogOverlay");
   const btnChangelogClose = el("btnChangelogClose");
   const changelogList = el("changelogList");
@@ -3302,6 +3380,7 @@ const btnResultAIExport=el("btnResultAIExport");
 
   const freeBox = el("freeBox");
   const freeName = el("freeName");
+  const historicalTrickStats=el("historicalTrickStats");
   const btnFree = el("btnFree");
 
   const moshiQuick = el("moshiQuick");
@@ -3537,6 +3616,119 @@ const btnResultAIExport=el("btnResultAIExport");
     appSettingsStatus.textContent="初期設定に戻しました。";
     appSettingsStatus.className="mini ok";
   }
+
+  function collectCompleteBackup(){
+    const storage={};
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(key && key.startsWith("kendama")) storage[key]=localStorage.getItem(key);
+    }
+    const cookies={};
+    document.cookie.split("; ").forEach(row=>{
+      const index=row.indexOf("=");
+      if(index<1) return;
+      const key=row.slice(0,index),value=row.slice(index+1);
+      if(key.startsWith("kendama")) cookies[key]=value;
+    });
+    return {
+      format:"kendama-tracker-complete-backup",
+      schemaVersion:1,
+      appVersion:APP_VERSION,
+      exportedAt:new Date().toISOString(),
+      storage,cookies
+    };
+  }
+
+  function downloadBackupObject(data,prefix="けん玉トラッカー完全バックアップ"){
+    const stamp=new Date().toLocaleDateString("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"}).replaceAll("/","-");
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob),anchor=document.createElement("a");
+    anchor.href=url;anchor.download=`${prefix}_${stamp}.json`;
+    document.body.appendChild(anchor);anchor.click();anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  function exportCompleteBackup(){
+    try{
+      const data=collectCompleteBackup();
+      downloadBackupObject(data);
+      backupStatus.textContent=`完全バックアップを保存しました（保存項目 ${Object.keys(data.storage).length}件）。`;
+      backupStatus.className="mini ok";
+    }catch(e){
+      backupStatus.textContent="バックアップを作成できませんでした。端末の保存設定をご確認ください。";
+      backupStatus.className="mini ng";
+    }
+  }
+
+  async function restoreCompleteBackup(file){
+    if(!file) return;
+    if(file.size>25*1024*1024){alert("バックアップファイルが大きすぎます。");return;}
+    try{
+      const data=JSON.parse(await file.text());
+      if(data?.format!=="kendama-tracker-complete-backup" || !data.storage || typeof data.storage!=="object"){
+        throw new Error("format");
+      }
+      const entries=Object.entries(data.storage);
+      if(!entries.every(([key,value])=>key.startsWith("kendama") && typeof value==="string")) throw new Error("data");
+      if(!confirm(`バックアップの${entries.length}項目を復元します。現在の記録は復元前バックアップとして先に保存します。よろしいですか？`)) return;
+      downloadBackupObject(collectCompleteBackup(),"復元前バックアップ");
+      const oldKeys=[];
+      for(let i=0;i<localStorage.length;i++){
+        const key=localStorage.key(i);if(key?.startsWith("kendama")) oldKeys.push(key);
+      }
+      oldKeys.forEach(key=>localStorage.removeItem(key));
+      entries.forEach(([key,value])=>localStorage.setItem(key,value));
+      document.cookie.split("; ").forEach(row=>{
+        const key=row.split("=")[0];
+        if(key.startsWith("kendama")) document.cookie=`${key}=; Max-Age=0; Path=/; SameSite=Lax`;
+      });
+      if(data.cookies && typeof data.cookies==="object"){
+        Object.entries(data.cookies).forEach(([key,value])=>{
+          if(key.startsWith("kendama") && typeof value==="string") document.cookie=`${key}=${value}; Max-Age=31536000; Path=/; SameSite=Lax`;
+        });
+      }
+      alert("完全バックアップを復元しました。画面を再読み込みします。");
+      location.reload();
+    }catch(e){
+      backupStatus.textContent="このファイルは完全バックアップとして読み込めませんでした。";
+      backupStatus.className="mini ng";
+    }finally{
+      backupFileInput.value="";
+    }
+  }
+
+  function readCertificationRecords(){
+    try{
+      const records=JSON.parse(localStorage.getItem(CERT_RECORDS_STORAGE)||"[]");
+      return Array.isArray(records)?records:[];
+    }catch(e){return [];}
+  }
+
+  function renderRecordHistory(){
+    const records=readCertificationRecords().sort((a,b)=>Number(b.finishedAt||0)-Number(a.finishedAt||0));
+    const average=list=>list.length?list.reduce((sum,item)=>sum+Number(item.successRate||0),0)/list.length:0;
+    historyTotalCount.textContent=String(records.length);
+    historyAverageRate.textContent=`${average(records).toFixed(1)}%`;
+    historyRecentRate.textContent=`${average(records.slice(0,20)).toFixed(1)}%`;
+    if(!records.length){
+      recordHistoryList.innerHTML='<div class="muted">保存済みの検定結果はまだありません。</div>';
+      return;
+    }
+    recordHistoryList.innerHTML=records.map(record=>{
+      const date=new Date(record.finishedAt||Date.now()).toLocaleString("ja-JP");
+      const tricks=Array.isArray(record.tricks)?record.tricks:[];
+      const rows=tricks.map(t=>`<tr><td>${esc(t.name||"-")}</td><td>${esc(t.result||`${Number(t.success||0)}成功 / ${Number(t.attempts||0)}試技`)}</td><td>${t.passed?"達成":"未達"}</td></tr>`).join("");
+      return `<article class="recordHistoryItem">
+        <div class="recordHistoryHead"><div><strong>${esc(record.certification||"検定")}</strong><br><span class="mini">${esc(record.rankName||"-")}｜${esc(record.modeName||record.mode||"-")}</span></div><strong class="recordHistoryResult ${record.passed?"ok":"ng"}">${record.passed?"合格・達成":"未達"}</strong></div>
+        <div class="mini">${esc(date)}｜成功率 ${Number(record.successRate||0).toFixed(1)}%｜達成 ${Number(record.completed||0)} / ${Number(record.total||0)}技</div>
+        ${record.comment?`<div class="mini">コメント：${esc(record.comment)}</div>`:""}
+        <details><summary>技ごとの結果を見る</summary>${tricks.length?`<table class="recordHistoryTricks"><thead><tr><th>技</th><th>記録</th><th>判定</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="mini">旧バージョンの記録のため、技別詳細は保存されていません。</div>'}</details>
+      </article>`;
+    }).join("");
+  }
+
+  function openRecordHistory(){renderRecordHistory();recordHistoryOverlay.classList.add("show");recordHistoryOverlay.setAttribute("aria-hidden","false");}
+  function closeRecordHistory(){recordHistoryOverlay.classList.remove("show");recordHistoryOverlay.setAttribute("aria-hidden","true");}
 
   function renderChangelog(){
     changelogList.innerHTML=CHANGELOG.map(item=>`
@@ -3936,6 +4128,7 @@ const btnResultAIExport=el("btnResultAIExport");
     if(!t){
       focusName.textContent="開始してください";
       focusMeta.textContent="";
+      renderHistoricalTrickStats(null);
       btnOk.disabled=true; btnNg.disabled=true; btnNext.disabled=true;
       setBadge("wait");
       renderRequiredSuccess(null);
@@ -3944,6 +4137,7 @@ const btnResultAIExport=el("btnResultAIExport");
     }
 
     focusName.innerHTML=readingLabelHTML(t.name);
+    renderHistoricalTrickStats(t);
 
     const req = (S.mode==="kyu") ? kyuRequirementFor(t.no) : t.required;
     renderRequiredSuccess(t);
@@ -4540,7 +4734,18 @@ const btnResultAIExport=el("btnResultAIExport");
       certification:certificationDisplayName(),mode:S.mode,modeName:practiceModeDisplayName(),
       rankKey:S.rankKey,rankName:rankName(),passed:sessionPassed(),
       successRate:totalSessionSuccessRate(),completed,total:S.tasks.length,
-      comment:includedSessionComment()
+      comment:includedSessionComment(),
+      tricks:S.tasks.map(t=>{
+        const summary=taskResultSummary(t);
+        return {
+          name:t.name,type:t.type,required:taskRequirement(t),passed:taskPassedByRecord(t),
+          attempts:Number(t.attempts||0),success:Number(t.success||0),result:summary.result,
+          marks:Array.isArray(t.marks)?t.marks.slice():[],
+          timeAttempts:Array.isArray(t.timeAttempts)?t.timeAttempts.slice():[],
+          moshiAttempts:Array.isArray(t.moshiAttempts)?t.moshiAttempts.slice():[],
+          freeName:t.freeName||""
+        };
+      })
     };
   }
 
@@ -4583,6 +4788,35 @@ const btnResultAIExport=el("btnResultAIExport");
     const recentAverage=recent.length?recent.reduce((sum,item)=>sum+Number(item.rate||0),0)/recent.length:0;
     const delta=data.firstRate==null?0:recentAverage-Number(data.firstRate);
     return {count,lifetime,recentAverage,delta,recentCount:recent.length,passed:Number(data.passed||0)};
+  }
+
+  function historicalStatsForTask(task){
+    if(!task?.name) return {sessions:0,attempts:0,success:0,rate:null};
+    const key=certificationRecordKey();
+    let sessions=0,attempts=0,success=0;
+    readCertificationRecords().forEach(record=>{
+      if(record?.key!==key || !Array.isArray(record.tricks)) return;
+      const trick=record.tricks.find(item=>item?.name===task.name && item?.type===task.type);
+      if(!trick) return;
+      sessions++;
+      if(task.type==="count"){
+        attempts+=Number(trick.attempts||0);success+=Number(trick.success||0);
+      }
+    });
+    return {sessions,attempts,success,rate:attempts?success/attempts*100:null};
+  }
+
+  function renderHistoricalTrickStats(task){
+    if(!historicalTrickStats) return;
+    if(!task){historicalTrickStats.textContent="";return;}
+    const stats=historicalStatsForTask(task);
+    if(!stats.sessions){
+      historicalTrickStats.textContent="過去の技別データ：まだありません";
+    }else if(task.type==="count" && stats.attempts){
+      historicalTrickStats.innerHTML=`過去 <strong>${stats.sessions}回分</strong>｜通算 <strong>${stats.success} / ${stats.attempts}成功（${stats.rate.toFixed(1)}%）</strong>`;
+    }else{
+      historicalTrickStats.innerHTML=`過去の同じ技：<strong>${stats.sessions}回分</strong>`;
+    }
   }
 
   function renderCertificationProgress(){
@@ -5324,6 +5558,13 @@ const btnResultAIExport=el("btnResultAIExport");
     }
     lines.push("記録にないフォーム上の原因を断定せず、推測する場合は推測と明記してください。");
     lines.push("『できた／できなかった』ボタンによるもしかめ記録は、具体的回数ではなく自己申告判定として扱ってください。");
+    lines.push("");
+    lines.push("【タイマー付き練習CSVの作成依頼】");
+    lines.push(`上記の${certificationDisplayName()}・${rankName()}・${practiceModeDisplayName()}の結果を基に、苦手技を優先した15分程度の練習メニューをCSVでも作成してください。`);
+    if(isGlokenMode()) lines.push("GLOKENのクラス・級と各技の試技数・成功率を必ず反映してください。");
+    lines.push("CSVの見出しは『技名,時間,注意点』とし、そのままタイマー付き練習へ貼り付けられる形式にしてください。");
+    lines.push("時間は原則30秒単位または1分単位とし、5〜6分ごとに30秒〜1分の『休憩』を1項目として入れてください。");
+    lines.push("一つの技を長く続けすぎず、基礎確認・実践・休憩が無理なく循環する人間向けの内容にしてください。");
 
     copyPlainText(lines.join("\n"),"AI分析用の詳細データをコピーしました。");
   }
@@ -5563,7 +5804,9 @@ const btnResultAIExport=el("btnResultAIExport");
     const next=practiceTimerState.menu[practiceTimerState.index+1];
     practiceTimerNext.textContent=next?`次の技：${next.name}（${formatPracticeTime(next.seconds)}）`:"この技で最後です。";
     btnPracticeTimerToggle.textContent=practiceTimerState.running?"一時停止":(practiceTimerState.finished?"もう一度":"スタート");
+    btnPracticeTimerPrevious.disabled=practiceTimerState.finished||practiceTimerState.index<=0;
     btnPracticeTimerNext.disabled=practiceTimerState.finished;
+    btnPracticeTimerAddMinute.disabled=practiceTimerState.finished;
     renderPracticeTimerMenu();
   }
 
@@ -5597,11 +5840,23 @@ const btnResultAIExport=el("btnResultAIExport");
       const AudioCtx=window.AudioContext||window.webkitAudioContext;
       if(!AudioCtx) return;
       const ctx=practiceTimerState.audio||(practiceTimerState.audio=new AudioCtx());
-      const osc=ctx.createOscillator(),gain=ctx.createGain();
-      osc.frequency.value=finalTone?880:660;gain.gain.setValueAtTime(.0001,ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.16,ctx.currentTime+.015);
-      gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.18);
-      osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.2);
+      if(ctx.state==="suspended") ctx.resume().catch(()=>{});
+      const whistle=(delay,duration,frequency)=>{
+        const start=ctx.currentTime+delay;
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type="sine";osc.frequency.setValueAtTime(frequency,start);
+        osc.frequency.linearRampToValueAtTime(frequency+55,start+Math.min(.08,duration/3));
+        gain.gain.setValueAtTime(.0001,start);
+        gain.gain.exponentialRampToValueAtTime(.2,start+.012);
+        gain.gain.setValueAtTime(.2,start+Math.max(.02,duration-.04));
+        gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+        osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.02);
+      };
+      if(finalTone){
+        whistle(0,.13,980);whistle(.18,1.05,1050);
+      }else{
+        whistle(0,.1,1080);whistle(.17,.1,1080);
+      }
     }catch(e){}
   }
 
@@ -5623,6 +5878,27 @@ const btnResultAIExport=el("btnResultAIExport");
     practiceTimerState.segmentRemaining=practiceTimerState.menu[practiceTimerState.index].seconds;
     practiceTimerTone(false);vibrate(45);
     setPracticeTimerStatus(`「${practiceTimerState.menu[practiceTimerState.index].name}」へ切り替えました。`,"ok");
+    renderPracticeTimerRun();
+  }
+
+  function previousPracticeTimer(){
+    if(practiceTimerState.finished||practiceTimerState.index<=0) return;
+    practiceTimerState.index--;
+    practiceTimerState.segmentRemaining=practiceTimerState.menu[practiceTimerState.index].seconds;
+    practiceTimerState.totalRemaining=practiceTimerState.menu
+      .slice(practiceTimerState.index)
+      .reduce((sum,item)=>sum+item.seconds,0);
+    practiceTimerTone(false);vibrate(35);
+    setPracticeTimerStatus(`「${practiceTimerState.menu[practiceTimerState.index].name}」へ戻りました。時間はこの項目の先頭から再開します。`,"ok");
+    renderPracticeTimerRun();
+  }
+
+  function addPracticeTimerMinute(){
+    if(practiceTimerState.finished||!practiceTimerState.menu[practiceTimerState.index]) return;
+    practiceTimerState.segmentRemaining+=60;
+    practiceTimerState.totalRemaining+=60;
+    vibrate(30);
+    setPracticeTimerStatus(`「${practiceTimerState.menu[practiceTimerState.index].name}」に1分追加しました。`,"ok");
     renderPracticeTimerRun();
   }
 
@@ -6486,8 +6762,6 @@ const btnResultAIExport=el("btnResultAIExport");
     timeBOverlay.setAttribute("aria-hidden","true");
   }
 
-  btnOpenTimeB.addEventListener("click",()=>openTimeB(false));
-  btnOpenTimeBSolo.addEventListener("click",()=>openTimeB(true));
   btnOpenPracticeTimer.addEventListener("click",openPracticeTimer);
   btnClosePracticeTimer.addEventListener("click",closePracticeTimer);
   btnPracticeTimerSample.addEventListener("click",()=>{
@@ -6507,7 +6781,9 @@ const btnResultAIExport=el("btnResultAIExport");
     practiceTimerDraftTimer=setTimeout(savePracticeTimerDraft,250);
   });
   btnPracticeTimerToggle.addEventListener("click",togglePracticeTimer);
+  btnPracticeTimerPrevious.addEventListener("click",previousPracticeTimer);
   btnPracticeTimerNext.addEventListener("click",()=>advancePracticeTimer(false));
+  btnPracticeTimerAddMinute.addEventListener("click",addPracticeTimerMinute);
   btnPracticeTimerReset.addEventListener("click",preparePracticeTimerRun);
   btnPracticeTimerEdit.addEventListener("click",editPracticeTimerMenu);
   btnPracticeTimerManualAdd.addEventListener("click",addManualPracticeTimerItem);
@@ -6566,7 +6842,15 @@ const btnResultAIExport=el("btnResultAIExport");
 
   function setupRankSelector(preferredRank=null){
     rankSel.innerHTML="";
-    if(String(mode.value).startsWith("gloken")){
+    rankSel.disabled=false;
+    if(isTimeCompetitionMode(mode.value)){
+      rankLabel.textContent="クラス・級";
+      const opt=document.createElement("option");
+      opt.value="none";opt.textContent="対象なし";
+      rankSel.appendChild(opt);
+      rankSel.value="none";
+      rankSel.disabled=true;
+    }else if(String(mode.value).startsWith("gloken")){
       rankLabel.textContent="クラス・級";
       for(const key of GLOKEN_LEVEL_ORDER){
         const level=GLOKEN_LEVELS[key];
@@ -6743,8 +7027,14 @@ const btnResultAIExport=el("btnResultAIExport");
   btnChangelogClose.addEventListener("click",closeChangelog);
   btnSaveAppSettings.addEventListener("click",saveAppSettingsFromForm);
   btnResetAppSettings.addEventListener("click",resetAppSettings);
+  btnBackupExport.addEventListener("click",exportCompleteBackup);
+  btnBackupImport.addEventListener("click",()=>backupFileInput.click());
+  backupFileInput.addEventListener("change",()=>restoreCompleteBackup(backupFileInput.files?.[0]));
+  btnOpenRecordHistory.addEventListener("click",openRecordHistory);
+  btnCloseRecordHistory.addEventListener("click",closeRecordHistory);
   btnUpdateNoticeClose.addEventListener("click",closeUpdateNotice);
   settingsOverlay.addEventListener("click",e=>{ if(e.target===settingsOverlay) closeSettings(); });
+  recordHistoryOverlay.addEventListener("click",e=>{if(e.target===recordHistoryOverlay) closeRecordHistory();});
   changelogOverlay.addEventListener("click",e=>{ if(e.target===changelogOverlay) closeChangelog(); });
   updateNoticeOverlay.addEventListener("click",e=>{ if(e.target===updateNoticeOverlay) closeUpdateNotice(); });
 
@@ -6762,6 +7052,11 @@ const btnResultAIExport=el("btnResultAIExport");
   rankSel.addEventListener("change", ()=>{ writeRankPreference(); applyGlokenTheme(rankSel.value); });
 
   btnStart.addEventListener("click", ()=>{
+    if(isTimeCompetitionMode(mode.value)){
+      writeRankPreference();
+      openTimeB(mode.value==="timeb_solo");
+      return;
+    }
     pushHistory();
     buildTasksForStart();
     updateUI();
@@ -6918,7 +7213,7 @@ btnResultUndo.addEventListener("click", ()=>{
   }
   writeRankPreference();
   kyuTableTa.value = JSON.stringify(S.kyuTable || KYU_TABLE_DEFAULT, null, 2);
-  console.info("[Kendama Tracker v4.5.4] ready");
+  console.info("[Kendama Tracker v4.7.0] ready");
   syncSettingsForm();
   updateUI();
   applyReadingMode();
