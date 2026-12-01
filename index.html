@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<title>けん玉認定練習トラッカー v4.7.0 完全バックアップ・技別統計・履歴閲覧版</title>
+<title>けん玉認定練習トラッカー v4.7.1 コピペ完全バックアップ版</title>
 <style>
 :root{--txt:#1f2430;--muted:#5a6475;--line:#cfd6e3;--accent:#7dbb2d;--good:#2aa84a;--bad:#d64545;--radius:18px;--shadow:0 10px 24px rgba(0,0,0,.12);}
 *{box-sizing:border-box}
@@ -208,6 +208,10 @@ button:disabled{opacity:.45;cursor:not-allowed;}
 .historicalTrickStats strong{color:#356f72}
 .backupActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .backupActions button{min-height:40px}
+.backupPasteBox{width:100%;min-height:108px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:11px;line-height:1.45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;background:#fcfcfb}
+.backupInspectSummary{margin-top:8px;padding:9px 11px;border-radius:11px;background:#f1f6f3;line-height:1.55}
+.backupInspectSummary.ng{background:#fff0ef;color:#8d3d39}
+.backupFileTools{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .historySummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .historySummary>div{padding:10px;border-radius:12px;background:#f3f7f4;text-align:center}
 .historySummary strong{display:block;font-size:20px;color:#356f72}
@@ -2087,7 +2091,7 @@ details{
       <div class="pill">保存：端末内</div>
     </div>
     <div class="appVersionRow">
-      <button class="versionChip" id="btnVersion">v4.7.0</button>
+      <button class="versionChip" id="btnVersion">v4.7.1</button>
       <button class="versionChip" id="btnReadingMode" type="button">ふりがな表示</button>
       <button class="settingsChip" id="btnSettings">⚙ 設定</button>
     </div>
@@ -2466,11 +2470,23 @@ details{
 
     <div class="settingsGroup">
       <h3>記録の保管・振り返り</h3>
-      <div class="mini">検定履歴、タイム競技ランキング、コメント、タイマー付き練習メニュー、設定をまとめて保存・復元します。</div>
+      <div class="mini">検定履歴、ランキング、コメント、タイマー付き練習メニュー、設定をまとめてコピー・復元します。</div>
       <div class="backupActions">
-        <button class="good" id="btnBackupExport">完全バックアップを保存</button>
-        <button class="ghost" id="btnBackupImport">バックアップから復元</button>
+        <button class="good" id="btnBackupCopy">完全バックアップをコピー</button>
         <button class="ghost" id="btnOpenRecordHistory">過去のリザルト・統計</button>
+      </div>
+      <textarea class="backupPasteBox" id="backupPasteBox" spellcheck="false" placeholder="ここへバックアップJSONを貼り付けてください"></textarea>
+      <div class="backupActions">
+        <button class="ghost" id="btnBackupInspect">貼り付け内容を確認</button>
+        <button class="primary" id="btnBackupRestorePaste">貼り付けたバックアップを復元</button>
+      </div>
+      <div class="backupInspectSummary" id="backupInspectSummary" hidden></div>
+      <div class="backupFileTools">
+        <div class="mini">ファイルを使う場合（補助機能）</div>
+        <div class="backupActions">
+          <button class="ghost" id="btnBackupExport">ファイルとして保存</button>
+          <button class="ghost" id="btnBackupImport">ファイルから読み込む</button>
+        </div>
       </div>
       <input type="file" id="backupFileInput" accept="application/json,.json" hidden>
       <div class="mini" id="backupStatus"></div>
@@ -2513,7 +2529,7 @@ details{
     </div>
     <div id="changelogList"></div>
     <div class="appInfoBox">
-      <strong>Version 4.7.0</strong>
+      <strong>Version 4.7.1</strong>
       <span>公開版：v3.0</span>
     </div>
   </div>
@@ -2531,7 +2547,7 @@ details{
 
 <footer class="appFooter">
   <strong>けん玉認定練習トラッカー</strong>
-  <span>Version 4.7.0</span>
+  <span>Version 4.7.1</span>
   <small>練習の記録は、次の一回を少しだけ強くします。</small>
 </footer>
 <div id="judgeOverlay" aria-hidden="true">
@@ -2623,7 +2639,7 @@ details{
 
   const el = (id)=>document.getElementById(id);
 
-  const APP_VERSION = "4.7.0";
+  const APP_VERSION = "4.7.1";
   const APP_SETTINGS_KEY = "kendama_tracker_app_settings_v28";
   const APP_UPDATE_SEEN_KEY = "kendama_tracker_update_seen";
   const TIME_B_LOCAL_RANKING_STORAGE = "kendama_timeb_local_ranking_v1";
@@ -2671,7 +2687,12 @@ details{
   };
 
   const CHANGELOG = [
-    {version:"4.7.0",date:"2026-12-01",current:true,items:[
+    {version:"4.7.1",date:"2026-12-01",current:true,items:[
+      "完全バックアップをクリップボードへコピーし、JSONを貼り付けて復元できる方式を追加",
+      "復元前に履歴件数・ランキング件数・作成日時・バージョンを確認できる内容確認機能を追加",
+      "ファイル保存・読込は補助機能として維持"
+    ]},
+    {version:"4.7.0",date:"2026-12-01",items:[
       "端末内の全記録・ランキング・設定・タイマーメニューをJSONへ保存し、復元できる完全バックアップを追加",
       "挑戦中の技に、同じ検定条件で保存された過去の技別成功率を小さく表示",
       "設定画面から過去のリザルト、全体平均、直近20回平均、技別結果を見直せる統計画面を追加",
@@ -3358,6 +3379,11 @@ const btnResultAIExport=el("btnResultAIExport");
   const appSettingsStatus = el("appSettingsStatus");
   const btnBackupExport=el("btnBackupExport");
   const btnBackupImport=el("btnBackupImport");
+  const btnBackupCopy=el("btnBackupCopy");
+  const backupPasteBox=el("backupPasteBox");
+  const btnBackupInspect=el("btnBackupInspect");
+  const btnBackupRestorePaste=el("btnBackupRestorePaste");
+  const backupInspectSummary=el("backupInspectSummary");
   const backupFileInput=el("backupFileInput");
   const backupStatus=el("backupStatus");
   const btnOpenRecordHistory=el("btnOpenRecordHistory");
@@ -3660,16 +3686,53 @@ const btnResultAIExport=el("btnResultAIExport");
     }
   }
 
-  async function restoreCompleteBackup(file){
-    if(!file) return;
-    if(file.size>25*1024*1024){alert("バックアップファイルが大きすぎます。");return;}
+  function validateBackupData(data){
+    if(data?.format!=="kendama-tracker-complete-backup" || !data.storage || typeof data.storage!=="object") throw new Error("format");
+    const entries=Object.entries(data.storage);
+    if(!entries.every(([key,value])=>key.startsWith("kendama") && typeof value==="string")) throw new Error("data");
+    return entries;
+  }
+
+  function parsedStorageArray(data,key){
+    try{const value=JSON.parse(data.storage?.[key]||"[]");return Array.isArray(value)?value:[];}catch(e){return [];}
+  }
+
+  function backupSummary(data){
+    const entries=validateBackupData(data);
+    const records=parsedStorageArray(data,CERT_RECORDS_STORAGE);
+    const standard=parsedStorageArray(data,TIME_B_LOCAL_RANKING_STORAGE);
+    const solo=parsedStorageArray(data,TIME_B_SOLO_LOCAL_RANKING_STORAGE);
+    let timerMenu=false;
+    try{const timer=JSON.parse(data.storage?.[PRACTICE_TIMER_STORAGE]||"null");timerMenu=!!(timer?.raw||timer?.menu?.length);}catch(e){}
+    const exported=data.exportedAt?new Date(data.exportedAt).toLocaleString("ja-JP"):"日時不明";
+    return {entries:entries.length,records:records.length,rankings:standard.length+solo.length,timerMenu,exported,version:data.appVersion||"不明"};
+  }
+
+  function inspectPastedBackup(){
     try{
-      const data=JSON.parse(await file.text());
-      if(data?.format!=="kendama-tracker-complete-backup" || !data.storage || typeof data.storage!=="object"){
-        throw new Error("format");
-      }
-      const entries=Object.entries(data.storage);
-      if(!entries.every(([key,value])=>key.startsWith("kendama") && typeof value==="string")) throw new Error("data");
+      const data=JSON.parse(backupPasteBox.value.trim());
+      const summary=backupSummary(data);
+      backupInspectSummary.hidden=false;backupInspectSummary.className="backupInspectSummary";
+      backupInspectSummary.innerHTML=`<strong>読み込み可能です</strong><br>作成日時：${esc(summary.exported)} / Version：${esc(summary.version)}<br>検定履歴：${summary.records}件 / タイム競技記録：${summary.rankings}件 / タイマーメニュー：${summary.timerMenu?"あり":"なし"} / 保存項目：${summary.entries}件`;
+      return data;
+    }catch(e){
+      backupInspectSummary.hidden=false;backupInspectSummary.className="backupInspectSummary ng";
+      backupInspectSummary.textContent="完全バックアップとして読み取れません。コピー範囲とJSON形式をご確認ください。";
+      return null;
+    }
+  }
+
+  function copyCompleteBackup(){
+    const data=collectCompleteBackup();
+    const text=JSON.stringify(data,null,2);
+    backupPasteBox.value=text;
+    copyPlainText(text,"完全バックアップをコピーしました。この欄にも同じ内容を表示しています。");
+    inspectPastedBackup();
+  }
+
+  function restoreCompleteBackupData(data){
+    try{
+      const entries=validateBackupData(data);
       if(!confirm(`バックアップの${entries.length}項目を復元します。現在の記録は復元前バックアップとして先に保存します。よろしいですか？`)) return;
       downloadBackupObject(collectCompleteBackup(),"復元前バックアップ");
       const oldKeys=[];
@@ -3690,11 +3753,30 @@ const btnResultAIExport=el("btnResultAIExport");
       alert("完全バックアップを復元しました。画面を再読み込みします。");
       location.reload();
     }catch(e){
+      backupStatus.textContent="この内容は完全バックアップとして読み込めませんでした。";
+      backupStatus.className="mini ng";
+    }
+  }
+
+  function restorePastedBackup(){
+    const data=inspectPastedBackup();
+    if(data) restoreCompleteBackupData(data);
+  }
+
+  async function restoreCompleteBackup(file){
+    if(!file) return;
+    if(file.size>25*1024*1024){alert("バックアップファイルが大きすぎます。");return;}
+    try{
+      const text=await file.text();
+      backupPasteBox.value=text;
+      const data=JSON.parse(text);
+      backupSummary(data);
+      inspectPastedBackup();
+      restoreCompleteBackupData(data);
+    }catch(e){
       backupStatus.textContent="このファイルは完全バックアップとして読み込めませんでした。";
       backupStatus.className="mini ng";
-    }finally{
-      backupFileInput.value="";
-    }
+    }finally{backupFileInput.value="";}
   }
 
   function readCertificationRecords(){
@@ -7027,6 +7109,10 @@ const btnResultAIExport=el("btnResultAIExport");
   btnChangelogClose.addEventListener("click",closeChangelog);
   btnSaveAppSettings.addEventListener("click",saveAppSettingsFromForm);
   btnResetAppSettings.addEventListener("click",resetAppSettings);
+  btnBackupCopy.addEventListener("click",copyCompleteBackup);
+  btnBackupInspect.addEventListener("click",inspectPastedBackup);
+  btnBackupRestorePaste.addEventListener("click",restorePastedBackup);
+  backupPasteBox.addEventListener("input",()=>{backupInspectSummary.hidden=true;backupStatus.textContent="";});
   btnBackupExport.addEventListener("click",exportCompleteBackup);
   btnBackupImport.addEventListener("click",()=>backupFileInput.click());
   backupFileInput.addEventListener("change",()=>restoreCompleteBackup(backupFileInput.files?.[0]));
@@ -7213,7 +7299,7 @@ btnResultUndo.addEventListener("click", ()=>{
   }
   writeRankPreference();
   kyuTableTa.value = JSON.stringify(S.kyuTable || KYU_TABLE_DEFAULT, null, 2);
-  console.info("[Kendama Tracker v4.7.0] ready");
+  console.info("[Kendama Tracker v4.7.1] ready");
   syncSettingsForm();
   updateUI();
   applyReadingMode();
